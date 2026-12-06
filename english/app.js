@@ -18,5 +18,8 @@ function renderEnglish() {
   else showChapters();
 }
 window.addEventListener("hashchange",()=>{renderEnglish();window.scrollTo(0,0);mainView.focus({preventScroll:true});});
-atlasProgress.watch(["english"],()=>{if(!mainView.contains(document.activeElement) || !document.activeElement.matches("textarea,input"))renderEnglish();});
+atlasProgress.watch(["english"],()=>{
+  if(location.hash.startsWith("#practice") || dialog.open || document.activeElement.matches("textarea,input"))return;
+  renderEnglish();
+});
 renderEnglish();
