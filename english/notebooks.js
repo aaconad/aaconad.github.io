@@ -122,7 +122,8 @@ function showCards() {
     const controls=group("actions");controls.append(action("显示释义",()=>{
       controls.before(el("p",entry.meaning));
       controls.replaceChildren(action("记住了",()=>{englishCourse.put("words",word,{...entry,known:true});remembered++;index++;draw();},"primary"),action("还不熟",()=>{index++;draw();}));
-    },"primary"));card.append(controls);page.append(card);
+    },"primary"));card.append(controls,studyAsk.control({topic:"大学英语 · 词卡复习",question:word,
+      material:entry.context,instruction:"请结合语境解释这个词，标注美式发音，给出一个自然的例句。"},"text-link"));page.append(card);
   }draw();
 }
 async function showCet() {
@@ -190,7 +191,10 @@ function showErrors(params) {
   for(const item of items){
     const mark=marks[item.id],row=el("article",null,"entry");
     const original=mark.variant==="original"?englishCourse.get("originals")[item.id]:null;
-    row.append(el("small",englishCourse.chapters.get(item.type).name+" · "+sourceLabel(item)+(mark.reason?" · "+mark.reason:"")),anchor(original?.stem || item.stem,exerciseAddress(item.id,{scope:"wrong",variant:mark.variant}),""),group("actions",anchor("重做 →",exerciseAddress(item.id,{scope:"wrong",variant:mark.variant}))));
+    const present=original?{...item,...original}:item;
+    const redo=exerciseAddress(item.id,{scope:"wrong",variant:mark.variant});
+    row.append(el("small",englishCourse.chapters.get(item.type).name+" · "+sourceLabel(item)+(mark.reason?" · "+mark.reason:"")),
+      anchor(present.stem,redo,""),group("actions",anchor("重做 →",redo),askEnglish(present,original?"original":"study")));
     page.append(row);
   }
   if(!items.length)page.append(el("p","这里没有待重做的题目。客观题答错后会自动收录，翻译、写作和口语可在对照参考后自评。","empty"),anchor("回到题型目录","#chapters","primary"));

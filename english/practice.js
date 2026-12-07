@@ -1,12 +1,26 @@
 "use strict";
+function listeningControls(material) {
+  const current=mainView.querySelector(".listening-controls");
+  if(current?.dataset.material===material) return current;
+  const player=el("audio");
+  player.controls=true;player.preload="metadata";player.src="audio/"+material+".wav";
+  player.setAttribute("aria-label","英语练习录音");
+  const speed=selectField("播放速度",[["0.85","0.85×"],["1","1×"],["1.15","1.15×"],["1.3","1.3×"]],
+    String(englishCourse.get("audio-rate",1)),value=>{
+      player.defaultPlaybackRate=player.playbackRate=Number(value);englishCourse.set("audio-rate",player.playbackRate);
+    });
+  player.defaultPlaybackRate=player.playbackRate=Number(speed.querySelector("select").value) || 1;
+  const controls=group("listening-controls",player,speed);controls.dataset.material=material;
+  return controls;
+}
 function makeMaterial(item) {
   if (!item.material) return null;
   const lines=englishTexts[item.material],box=el("div");
   const material=el("details",null,"passage");
   const listening=item.type==="listening";
   if(listening) {
-    const player=el("audio");player.controls=true;player.preload="metadata";player.src="audio/"+item.material+".wav";player.setAttribute("aria-label","英语练习录音");
-    player.style.maxWidth="100%";box.append(player,el("p","主题改编 · 英语合成朗读","hint"));
+    const voices=new Set(englishListening[item.material].map(turn=>turn.voice));
+    box.append(listeningControls(item.material),el("p",voices.size>1?"美音 · 男女对话":"美音 · 独白","hint"));
   }
   material.open=!listening;
   material.append(el("summary",listening?"听后核对文稿":"阅读材料"));
@@ -25,7 +39,7 @@ function makeMaterial(item) {
 function showPractice(params) {
   const explicit=englishCourse.byId.get(params.get("id"));
   const type=params.get("type") || explicit?.type || "structure",chapter=englishCourse.chapters.get(type);
-  if(!chapter){showChapters();return;}
+  if(!chapter){mainView.querySelector("audio")?.pause();showChapters();return;}
   const items=englishBank.filter(item=>item.type===type),sources=[...new Set(items.map(item=>item.source))];
   const source=sources.includes(params.get("source"))?params.get("source"):"";
   const scope=params.get("scope") || "",marks=englishCourse.get("exercise-marks"),attempts=englishCourse.get("attempts");
@@ -33,6 +47,8 @@ function showPractice(params) {
   const originals=type==="structure"?englishCourse.get("originals"):{};
   const requestedVariant=params.get("variant") || englishCourse.get("variant","study");
   const item=only.find(item=>item.id===explicit?.id) || only[0];
+  const previous=mainView.querySelector(".listening-controls");
+  if(previous && previous.dataset.material!==item?.material) previous.querySelector("audio").pause();
   const variant=requestedVariant==="original" && item && originals[item.id]?"original":"study";
   const filters={type,source,scope,variant:type==="structure"?variant:""};
   const gotoFilter=values=>{location.hash=address("practice",{...filters,...values});};
@@ -52,8 +68,15 @@ function showPractice(params) {
   englishCourse.set("last",{id:item.id,variant});
   const jump=selectField("跳题",only.map((current,index)=>[current.id,(index+1)+" / "+only.length+"　"+(current.type==="structure"?englishSources[current.source]+" · "+current.number:(current.part || current.number))]),item.id,id=>gotoFilter({id}));
   toolbar.append(jump);
-  const card=el("article",null,"question"),category=variant==="original"?"本机原题":"同考点改编";
-  card.append(el("p",sourceLabel(item)+"　·　"+category,"source"));
+  const card=el("article",null,"question"),paper=cetPapers[item.source];
+  const category=englishCategory(item,variant);
+  const meta=group("question-meta",el("p",sourceLabel(item)+(item.source==="workshop"?"":"　·　"+category),"source"));
+  if(paper) {
+    const page=item.type==="reading"?6:item.type==="translation"?8:1;
+    const original=anchor("查看对应原卷",paper.file+"#page="+page);
+    original.target="_blank";original.rel="noopener";meta.append(original);
+  }
+  meta.append(askEnglish(present,variant));card.append(meta);
   const material=makeMaterial(item);if(material)card.append(material);
   const prompt=el("h2",null,"prompt");
   if(/[a-z]/i.test(present.stem)) prompt.append(readable(present.stem,item.id,""));

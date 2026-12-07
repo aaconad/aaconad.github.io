@@ -128,5 +128,14 @@ function showSources() {
     "2024–2025 学年第一学期《大学交际英语3》考试说明用于选词填空、信息匹配和翻译的题型设计。该说明列出听力 35%、阅读 35%、翻译 15%、写作 15%。",
     "课后翻译对应教材第 10、41、72、102、163 页。听力练习按课堂文稿主题改写，配有英语合成录音。写作与口语分别对应往年作文和 2020 级口语话题。",
     "站内英汉释义来自 ECDICT，四级标签沿用该词库。重点短语、句法拆解和例句由本站编写。"]) refs.append(el("li",txt));
-  mainView.replaceChildren(pageHeading("资料与本机原题",null,["← 题型目录","#chapters"]),group("reading-view",panel,section("资料出处"),refs));
+  const papers=el("div",null,"route-list");
+  for(const [code,paper] of Object.entries(cetPapers)) {
+    const download=anchor("下载原卷",paper.file);
+    download.download=paper.file;
+    const source=anchor("高校来源",paper.source);source.target="_blank";source.rel="noopener";
+    const read=anchor(englishSources[code],paper.file);read.target="_blank";read.rel="noopener";
+    papers.append(group("paper-links",read,download,source));
+  }
+  mainView.replaceChildren(pageHeading("资料与本机原题",null,["← 题型目录","#chapters"]),
+    group("reading-view",section("四级历年真题"),papers,panel,section("资料出处"),refs));
 }

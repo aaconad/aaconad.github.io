@@ -1,6 +1,7 @@
 "use strict";
 function renderEnglish() {
   const [hash,query]=location.hash.slice(1).split("?"),[view,id]=(hash || "chapters").split("/"),params=new URLSearchParams(query);
+  if(view!=="practice")mainView.querySelector("audio")?.pause();
   if(dialog.open)dialog.close();
   const tab=["words","cards","cet"].includes(view)?"words":["notes","grammar"].includes(view)?"notes":view==="errors"?"errors":"chapters";
   for(const node of document.querySelectorAll("[data-tab]")){

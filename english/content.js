@@ -2,7 +2,8 @@
 const englishSources = {
   e18:"2018 级期末 B 卷", e10:"2010–2011 A 卷", e12:"2012–2013 试卷",
   u4:"课堂 Quiz · Unit 4", u6:"课堂 Quiz · Unit 6", guide:"2024–2025 考试说明",
-  trans:"课堂课后翻译", audio:"课堂补充听力文稿", writing:"往年作文题", oral:"2020 级口语题"
+  trans:"课堂课后翻译", audio:"课堂补充听力文稿", writing:"往年作文题", oral:"2020 级口语题",
+  workshop:"本站专项练习", cet2312:"四级 2023 年 12 月 · 第一套", cet2406:"四级 2024 年 6 月 · 第一套"
 };
 
 const englishChapters = [
@@ -39,9 +40,8 @@ const englishTexts = {
     "A museum placed three objects from an old trading vessel beside a map of coastal ports. The objects had been made in different regions. Together they suggested that the vessel carried goods through a network of markets.",
     "The map showed several possible routes in pale ink. A visitor asked why there was no single bold line. The guide explained that the objects supported the idea of exchange, but could not establish every stop on one journey. A stronger claim would require a different kind of evidence."
   ],
-  budget:["Arney: My loan covers tuition. It’s the little things that leave me short each month.","Adviser: Keep a record for one week before you cut anything. Once you know where the money goes, choose one expense you can change.","Arney: So I’ll start by writing things down, even the coffee I buy between lectures."],
-  news:["A company employee received a video call that seemed to come from a friend. The caller requested a transfer and sent a picture of a payment. The employee later learned the picture was false. Local officers advised listeners to check urgent requests through a separate, familiar contact number."],
-  uniform:["I used to spend too much time choosing clothes before meeting clients. Eventually I bought the same comfortable outfit in several colours. The decision saved time every morning. I still change what I wear for special events, because different meetings call for different clothes."]
+  ...Object.fromEntries(Object.entries(englishListening).map(([key, turns]) =>
+    [key, turns.map(turn => turn.speaker ? turn.speaker + ": " + turn.text : turn.text)]))
 };
 
 const englishExtra = [];
@@ -141,12 +141,9 @@ written("speaking","speak-2","oral",4,"公益与大学生","How can a student he
 written("speaking","speak-3","oral",6,"线上学习","Compare one online learning experience with a classroom lesson. Which suited that task better?","I preferred the online lesson for pronunciation practice because I could replay a short passage. For conversation, I learned more in class, where a partner could respond immediately.",["交代比较的任务","理由联系具体体验","比较两种学习方式"],"把笼统的 convenient 具体化为 pause、replay 或 get an immediate reply。");
 written("speaking","speak-4","oral",8,"旅行经历","Describe a journey that went differently from your plan. What did you learn?","I missed my train on a trip to the coast. While waiting, I spoke to a local shopkeeper who suggested a quieter beach. That unexpected conversation became the best part of the journey.",["使用过去时交代经历","说出一个转折","给出自己的体会"],"可以再说一句 If I went again, I would…，把过去经历接到今后的选择。");
 
-const englishBank = [
-  ...englishQuestions.map(question=>({...question,type:"structure"})),
-  ...englishExtra
-];
 function sourceLabel(item) {
   const source=englishSources[item.source];
+  if(item.source==="workshop") return source+" · "+item.part+" · 第 "+item.number+" 题";
   if(item.type==="structure" || item.id.startsWith("e18r-") || item.type==="bank") return source+" · 第 "+item.number+" 题";
   if(item.type==="translation" && item.source==="trans") return source+" · 教材第 "+item.number+" 页";
   return source+" · "+(item.part || "第 "+item.number+" 题");
